@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeamVault · 团队文件共享中心</title>
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d29;
+  --bg-tertiary: #252836;
+  --bg-hover: #2d3142;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99,102,241,0.15);
+  --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: #2d3142;
+  --border-light: #3d4156;
+  --success: #10b981;
+  --success-soft: rgba(16,185,129,0.15);
+  --danger: #ef4444;
+  --danger-soft: rgba(239,68,68,0.15);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245,158,11,0.15);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --transition: all 0.2s ease;
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 14px; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ========== Scrollbar ========== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ========== Layout ========== */
+.app-container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ========== Sidebar ========== */
+.sidebar {
+  width: 260px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent-gradient);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+  font-weight: 700;
+}
+
+.logo-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.logo-text span { color: var(--accent); }
+
+.sidebar-section {
+  padding: 16px 20px;
+}
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+/* Category items */
+.category-list { display: flex; flex-direction: column; gap: 4px; }
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.category-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.category-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.category-icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.category-count {
+  margin-left: auto;
+  font-size: 11px;
+  background: var(--bg-tertiary);
+  padding: 2px 8px;
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+.category-item.active .category-count { background: var(--accent-soft); color: var(--accent); }
+
+/* Team members */
+.team-members { display: flex; flex-direction: column; gap: 8px; }
+
+.member-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.member-item:hover { background: var(--bg-hover); }
+
+.member-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+}
+
+.member-name { font-size: 13px; color: var(--text-secondary); }
+.member-files { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+
+/* Storage stats */
+.storage-card {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin: 8px 20px 20px;
+}
+
+.storage-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+
+.storage-bar {
+  height: 6px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.storage-bar-fill {
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.storage-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.storage-used { color: var(--accent); font-weight: 600; }
+.storage-total { color: var(--text-muted); }
+
+/* ========== Main Content ========== */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.current-category {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.file-count-badge {
+  font-size: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  outline: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent-gradient);
+  color: white;
+}
+
+.btn-primary:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+.btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: white; }
+
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+/* Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.search-box {
+  flex: 1;
+  max-width: 320px;
+  display: flex;
+  align-items: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  transition: var(--transition);
+}
+
+.search-box:focus-within { border-color: var(--accent); }
+
+.search-icon { color: var(--text-muted); font-size: 14px; margin-right: 8px; }
+
+.search-input {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+.sort-select {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.sort-select option { background: var(--bg-tertiary); }
+
+.view-toggle {
+  display: flex;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.view-btn {
+  padding: 8px 10px;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.view-btn:hover { color: var(--text-secondary); }
+.view-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+/* ========== Upload Zone ========== */
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+.upload-zone {
+  border: 2px dashed var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 40px;
+  text-align: center;
+  transition: var(--transition);
+  margin-bottom: 24px;
+  cursor: pointer;
+  background: var(--bg-secondary);
+}
+
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-soft); }
+.upload-zone.dragging { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.01); }
+
+.upload-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  background: var(--accent-soft);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--accent);
+}
+
+.upload-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.upload-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.upload-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-gradient);
+  color: white;
+  padding: 10px 24px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.upload-browse:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+.upload-form {
+  display: none;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+
+.upload-form.visible { display: block; }
+
+.upload-form-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.upload-form-field { display: flex; flex-direction: column; gap: 6px; }
+
+.upload-form-field.full-width { grid-column: 1 / -1; }
+
+.upload-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.upload-form-input,
+.upload-form-textarea {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text-primary);
+  font-size: 13px;
+  outline: none;
+  transition: var(--transition);
+}
+
+.upload-form-input:focus, .upload-form-textarea:focus { border-color: var(--accent); }
+
+.upload-form-textarea { resize: vertical; min-height: 80px; }
+
+.upload-form-file-info {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.upload-form-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ========== File List - Table View ========== */
+.file-list-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.file-list-header h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  background: var(--bg-tertiary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  color: var(--text-muted);
+}
+
+.empty-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.empty-desc { font-size: 13px; color: var(--text-muted); }
+
+/* Table view */
+.file-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.file-table th {
+  background: var(--bg-tertiary);
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.file-table th:first-child { border-radius: var(--radius-sm) 0 0 0; }
+.file-table th:last-child { border-radius: 0 var(--radius-sm) 0 0; }
+
+.file-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.file-table tr:hover td { background: var(--bg-hover); }
+
+.file-table tr:last-child td { border-bottom: none; }
+
+.file-cell-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.file-icon.doc { background: rgba(59,130,246,0.15); color: #3b82f6; }
+.file-icon.img { background: rgba(16,185,129,0.15); color: #10b981; }
+.file-icon.video { background: rgba(239,68,68,0.15); color: #ef4444; }
+.file-icon.audio { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.file-icon.archive { background: rgba(168,85,247,0.15); color: #a855f7; }
+.file-icon.code { background: rgba(6,182,212,0.15); color: #06b6d4; }
+.file-icon.other { background: var(--accent-soft); color: var(--accent); }
+
+.file-name { font-weight: 600; font-size: 14px; }
+.file-ext { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.file-cell-size { font-size: 13px; color: var(--text-secondary); }
+.file-cell-type { font-size: 13px; color: var(--text-secondary); }
+
+.file-cell-uploader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uploader-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: white;
+}
+
+.uploader-name { font-size: 13px; color: var(--text-secondary); }
+
+.file-cell-date { font-size: 13px; color: var(--text-muted); }
+
+.file-cell-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.action-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 14px;
+  border: none;
+  outline: none;
+}
+
+.action-btn.download { background: var(--success-soft); color: var(--success); }
+.action-btn.download:hover { background: var(--success); color: white; }
+.action-btn.delete { background: var(--danger-soft); color: var(--danger); }
+.action-btn.delete:hover { background: var(--danger); color: white; }
+.action-btn.info { background: var(--accent-soft); color: var(--accent); }
+.action-btn.info:hover { background: var(--accent); color: white; }
+
+/* ========== Grid View ========== */
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.file-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  transition: var(--transition);
+  cursor: default;
+}
+
+.file-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.file-card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+
+.file-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-card-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.file-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-card-uploader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.file-card-actions { display: flex; gap: 4px; }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.visible { opacity: 1; visibility: visible; }
+
+.modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  width: 90%;
+  max-width: 480px;
+  padding: 24px;
+  transform: translateY(20px);
+  transition: transform 0.3s ease;
+}
+
+.modal-overlay.visible .modal { transform: translateY(0); }
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-title { font-size: 18px; font-weight: 700; }
+
+.modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: var(--transition);
+  background: none;
+  border: none;
+  font-size: 18px;
+}
+
+.modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.modal-body { margin-bottom: 20px; }
+
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Detail modal */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detail-item { display: flex; flex-direction: column; gap: 4px; }
+.detail-item.full { grid-column: 1 / -1; }
+.detail-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.detail-value { font-size: 14px; color: var(--text-primary); }
+
+/* ========== Toast ========== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  animation: slideIn 0.3s ease;
+  min-width: 280px;
+}
+
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error { border-left: 3px solid var(--danger); }
+.toast.info { border-left: 3px solid var(--accent); }
+
+.toast-icon { font-size: 16px; }
+.toast.success .toast-icon { color: var(--success); }
+.toast.error .toast-icon { color: var(--danger); }
+.toast.info .toast-icon { color: var(--accent); }
+
+@keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.toast.removing { animation: fadeOut 0.3s ease forwards; }
+
+/* ========== Progress bar ========== */
+.upload-progress {
+  display: none;
+  margin-top: 12px;
+}
+
+.upload-progress.visible { display: block; }
+
+.progress-bar {
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent-gradient);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  text-align: center;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .sidebar { width: 200px; }
+  .file-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .upload-form-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .sidebar { display: none; }
+  .toolbar { flex-wrap: wrap; }
+  .search-box { max-width: none; order: 1; flex-basis: 100%; }
+}
+
+/* ========== Animations ========== */
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+.upload-zone.dragging .upload-icon { animation: pulse 1s infinite; }
+
+/* ========== Selection ========== */
+.file-table tr.selected td { background: var(--accent-soft); }
+
+.checkbox-cell { width: 40px; }
+
+.file-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 2px solid var(--border-light);
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.file-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.file-checkbox:checked::after {
+  content: '✓';
+  font-size: 10px;
+  color: white;
+  font-weight: 700;
+}
+
+/* ========== Bulk actions ========== */
+.bulk-actions {
+  display: none;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  margin-bottom: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bulk-actions.visible { display: flex; }
+
+.bulk-count { font-size: 14px; font-weight: 600; color: var(--accent); }
+
+.bulk-btns { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">V</div>
+        <div class="logo-text">Team<span>Vault</span></div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">文件分类</div>
+      <div class="category-list" id="categoryList">
+        <div class="category-item active" data-category="all" onclick="switchCategory('all')">
+          <div class="category-icon">📁</div>
+          <span>全部文件</span>
+          <div class="category-count" id="countAll">0</div>
+        </div>
+        <div class="category-item" data-category="doc" onclick="switchCategory('doc')">
+          <div class="category-icon">📄</div>
+          <span>文档</span>
+          <div class="category-count" id="countDoc">0</div>
+        </div>
+        <div class="category-item" data-category="img" onclick="switchCategory('img')">
+          <div class="category-icon">🖼️</div>
+          <span>图片</span>
+          <div class="category-count" id="countImg">0</div>
+        </div>
+        <div class="category-item" data-category="video" onclick="switchCategory('video')">
+          <div class="category-icon">🎬</div>
+          <span>视频</span>
+          <div class="category-count" id="countVideo">0</div>
+        </div>
+        <div class="category-item" data-category="audio" onclick="switchCategory('audio')">
+          <div class="category-icon">🎵</div>
+          <span>音频</span>
+          <div class="category-count" id="countAudio">0</div>
+        </div>
+        <div class="category-item" data-category="archive" onclick="switchCategory('archive')">
+          <div class="category-icon">📦</div>
+          <span>压缩包</span>
+          <div class="category-count" id="countArchive">0</div>
+        </div>
+        <div class="category-item" data-category="code" onclick="switchCategory('code')">
+          <div class="category-icon">💻</div>
+          <span>代码</span>
+          <div class="category-count" id="countCode">0</div>
+        </div>
+        <div class="category-item" data-category="other" onclick="switchCategory('other')">
+          <div class="category-icon">📎</div>
+          <span>其他</span>
+          <div class="category-count" id="countOther">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Members -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">团队成员</div>
+      <div class="team-members" id="teamMembers">
+        <!-- Dynamic -->
+      </div>
+    </div>
+
+    <!-- Storage -->
+    <div class="storage-card">
+      <div class="storage-label">存储空间使用</div>
+      <div class="storage-bar">
+        <div class="storage-bar-fill" id="storageBar" style="width:0%"></div>
+      </div>
+      <div class="storage-detail">
+        <span class="storage-used" id="storageUsed">0 B</span>
+        <span class="storage-total">≈ 500 MB 上限</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="current-category" id="currentCategoryTitle">全部文件</div>
+        <div class="file-count-badge" id="fileCountBadge">0 个文件</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" onclick="exportTeamPackage()">
+          📤 导出数据包
+        </button>
+        <button class="btn btn-secondary" onclick="importTeamPackage()">
+          📥 导入数据包
+        </button>
+        <button class="btn btn-primary" onclick="triggerUpload()">
+          ⬆ 上传文件
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" type="text" placeholder="搜索文件名、上传者..." id="searchInput" oninput="filterFiles()">
+      </div>
+      <select class="sort-select" id="sortSelect" onchange="sortFiles()">
+        <option value="date-desc">最近上传</option>
+        <option value="date-asc">最早上传</option>
+        <option value="name-asc">名称 A→Z</option>
+        <option value="name-desc">名称 Z→A</option>
+        <option value="size-desc">最大文件</option>
+        <option value="size-asc">最小文件</option>
+      </select>
+      <div class="view-toggle">
+        <div class="view-btn active" id="viewTable" onclick="switchView('table')">📋</div>
+        <div class="view-btn" id="viewGrid" onclick="switchView('grid')">🔲</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content-area">
+      <!-- Upload Zone -->
+      <div class="upload-zone" id="uploadZone"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)"
+           onclick="triggerUpload()">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-title">拖拽文件到此处上传</div>
+        <div class="upload-desc">或点击选择文件 · 支持任意类型文件 · 单个文件最大 50MB</div>
+        <div class="upload-browse">选择文件上传</div>
+      </div>
+
+      <!-- Upload Form (hidden initially) -->
+      <div class="upload-form" id="uploadForm">
+        <div class="upload-form-title">📝 上传文件信息</div>
+        <div class="upload-form-grid">
+          <div class="upload-form-field">
+            <label class="upload-form-label">上传者名称</label>
+            <input class="upload-form-input" type="text" id="uploaderName" placeholder="你的名字" />
+          </div>
+          <div class="upload-form-field">
+            <label class="upload-form-label">文件标签</label>
+            <input class="upload-form-input" type="text" id="fileTag" placeholder="例如：需求文档、设计稿..." />
+          </div>
+          <div class="upload-form-field full-width">
+            <label class="upload-form-label">文件备注</label>
+            <textarea class="upload-form-textarea" id="fileNote" placeholder="简要描述文件内容..."></textarea>
+          </div>
+          <div class="upload-form-field full-width">
+            <label class="upload-form-label">待上传文件</label>
+            <div id="pendingFilesList" style="font-size:13px;color:var(--text-secondary);"></div>
+          </div>
+        </div>
+        <div class="upload-progress" id="uploadProgress">
+          <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">上传中...</div>
+        </div>
+        <div class="upload-form-actions">
+          <button class="btn btn-secondary" onclick="cancelUpload()">取消</button>
+          <button class="btn btn-primary" onclick="confirmUpload()">确认上传</button>
+        </div>
+      </div>
+
+      <!-- Bulk Actions -->
+      <div class="bulk-actions" id="bulkActions">
+        <div class="bulk-count">已选择 <span id="bulkCountNum">0</span> 个文件</div>
+        <div class="bulk-btns">
+          <button class="btn btn-secondary" onclick="bulkDownload()">批量下载</button>
+          <button class="btn btn-danger" onclick="bulkDelete()">批量删除</button>
+          <button class="btn btn-ghost" onclick="clearSelection()">取消选择</button>
+        </div>
+      </div>
+
+      <!-- File List Container -->
+      <div id="fileListContainer">
+        <!-- Dynamic content -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Hidden file input -->
+<input type="file" id="fileInput" multiple style="display:none" onchange="handleFileSelect(event)" />
+<input type="file" id="importInput" accept=".json" style="display:none" onchange="handleImportFile(event)" />
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">文件详情</div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailModalBody">
+      <!-- Dynamic -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="detailDownloadBtn">📥 下载文件</button>
+      <button class="btn btn-danger" id="detailDeleteBtn">🗑 删除文件</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="confirmTitle">确认操作</div>
+      <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+    </div>
+    <div class="modal-body" id="confirmBody">确认删除此文件吗？此操作不可撤销。</div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('confirmModal')">取消</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="executeConfirm()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ========== State ==========
+let db = null;
+let currentCategory = 'all';
+let currentView = 'table';
+let allFiles = [];
+let pendingFiles = [];
+let selectedIds = [];
+let confirmCallback = null;
+
+// ========== IndexedDB Setup ==========
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('TeamVaultDB', 2);
+    request.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains('files')) {
+        const store = database.createObjectStore('files', { keyPath: 'id' });
+        store.createIndex('category', 'category', { unique: false });
+        store.createIndex('uploader', 'uploader', { unique: false });
+        store.createIndex('date', 'uploadDate', { unique: false });
+      }
+    };
+    request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ========== DB Operations ==========
+function saveFileToDB(fileObj) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('files', 'readwrite');
+    const store = tx.objectStore('files');
+    store.put(fileObj);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function deleteFileFromDB(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('files', 'readwrite');
+    const store = tx.objectStore('files');
+    store.delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getAllFilesFromDB() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('files', 'readonly');
+    const store = tx.objectStore('files');
+    const request = store.getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function getFileFromDB(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('files', 'readonly');
+    const store = tx.objectStore('files');
+    const request = store.get(id);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = (e) => reject(e.target.error);
+  });
+}
+
+// ========== File Category Detection ==========
+function getFileCategory(filename) {
+  const ext = filename.split('.').pop().toLowerCase();
+  const docExts = ['doc','docx','pdf','txt','ppt','pptx','xls','xlsx','md','csv','rtf','odt','ods','odp','epub','pages','numbers','key'];
+  const imgExts = ['jpg','jpeg','png','gif','bmp','svg','webp','ico','tiff','tif','raw','psd','ai','eps'];
+  const videoExts = ['mp4','avi','mov','wmv','flv','mkv','webm','m4v','3gp','ogv'];
+  const audioExts = ['mp3','wav','flac','aac','ogg','wma','m4a','opus'];
+  const archiveExts = ['zip','rar','7z','tar','gz','bz2','xz','iso','dmg'];
+  const codeExts = ['js','ts','py','java','c','cpp','h','html','css','json','xml','yaml','yml','sql','sh','bat','ps1','go','rs','rb','php','swift','kt','dart','vue','jsx','tsx','scss','less','sass'];
+
+  if (docExts.includes(ext)) return 'doc';
+  if (imgExts.includes(ext)) return 'img';
+  if (videoExts.includes(ext)) return 'video';
+  if (audioExts.includes(ext)) return 'audio';
+  if (archiveExts.includes(ext)) return 'archive';
+  if (codeExts.includes(ext)) return 'code';
+  return 'other';
+}
+
+function getCategoryIcon(cat) {
+  const icons = { doc:'📄', img:'🖼️', video:'🎬', audio:'🎵', archive:'📦', code:'💻', other:'📎' };
+  return icons[cat] || '📎';
+}
+
+function getCategoryName(cat) {
+  const names = { all:'全部文件', doc:'文档', img:'图片', video:'视频', audio:'音频', archive:'压缩包', code:'代码', other:'其他' };
+  return names[cat] || '其他';
+}
+
+function getCategoryIconClass(cat) {
+  return cat; // CSS class matches category name
+}
+
+// ========== File Size Formatting ==========
+function formatSize(bytes) {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+  if (diff < 604800000) return Math.floor(diff / 86400000) + ' 天前';
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// ========== Generate Unique ID ==========
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+}
+
+// ========== Upload Handling ==========
+function triggerUpload() {
+  document.getElementById('fileInput').click();
+}
+
+function handleFileSelect(event) {
+  const files = Array.from(event.target.files);
+  if (files.length === 0) return;
+  pendingFiles = files;
+  showUploadForm(files);
+  event.target.value = '';
+}
+
+function handleDragOver(event) {
+  event.preventDefault();
+  document.getElementById('uploadZone').classList.add('dragging');
+}
+
+function handleDragLeave(event) {
+  document.getElementById('uploadZone').classList.remove('dragging');
+}
+
+function handleDrop(event) {
+  event.preventDefault();
+  document.getElementById('uploadZone').classList.remove('dragging');
+  const files = Array.from(event.dataTransfer.files);
+  if (files.length === 0) return;
+  pendingFiles = files;
+  showUploadForm(files);
+}
+
+function showUploadForm(files) {
+  const listDiv = document.getElementById('pendingFilesList');
+  listDiv.innerHTML = files.map(f =>
+    `<div style="margin:4px 0;padding:6px 12px;background:var(--bg-primary);border-radius:var(--radius-sm);border:1px solid var(--border);">` +
+    `${getCategoryIcon(getFileCategory(f.name))} <strong>${f.name}</strong> · ${formatSize(f.size)}</div>`
+  ).join('');
+  document.getElementById('uploadForm').classList.add('visible');
+  document.getElementById('uploadZone').style.display = 'none';
+
+  // Load saved uploader name
+  const savedName = localStorage.getItem('teamvault_uploader');
+  if (savedName) document.getElementById('uploaderName').value = savedName;
+}
+
+function cancelUpload() {
+  pendingFiles = [];
+  document.getElementById('uploadForm').classList.remove('visible');
+  document.getElementById('uploadZone').style.display = '';
+  document.getElementById('uploadProgress').classList.remove('visible');
+}
+
+async function confirmUpload() {
+  const uploaderName = document.getElementById('uploaderName').value.trim() || '匿名';
+  const fileTag = document.getElementById('fileTag').value.trim();
+  const fileNote = document.getElementById('fileNote').value.trim();
+
+  // Save uploader name for future use
+  localStorage.setItem('teamvault_uploader', uploaderName);
+
+  if (pendingFiles.length === 0) {
+    showToast('没有待上传的文件', 'error');
+    return;
+  }
+
+  // Show progress
+  const progress = document.getElementById('uploadProgress');
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+  progress.classList.add('visible');
+
+  let completed = 0;
+  const total = pendingFiles.length;
+
+  for (const file of pendingFiles) {
+    try {
+      // Read file as ArrayBuffer
+      const buffer = await file.arrayBuffer();
+
+      const fileObj = {
+        id: genId(),
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        category: getFileCategory(file.name),
+        uploader: uploaderName,
+        tag: fileTag,
+        note: fileNote,
+        uploadDate: Date.now(),
+        data: buffer  // Store actual file data
+      };
+
+      await saveFileToDB(fileObj);
+      completed++;
+      fill.style.width = (completed / total * 100) + '%';
+      text.textContent = `已上传 ${completed}/${total}...`;
+    } catch (err) {
+      console.error('Upload error:', err);
+      showToast(`上传失败: ${file.name}`, 'error');
+    }
+  }
+
+  // Reset form
+  document.getElementById('fileTag').value = '';
+  document.getElementById('fileNote').value = '';
+  cancelUpload();
+
+  showToast(`成功上传 ${completed} 个文件`, 'success');
+
+  // Refresh file list
+  await refreshFileList();
+  updateStorageInfo();
+}
+
+// ========== File List Rendering ==========
+async function refreshFileList() {
+  allFiles = await getAllFilesFromDB();
+  updateCategoryCounts();
+  updateTeamMembers();
+  filterFiles();
+}
+
+function updateCategoryCounts() {
+  const counts = { all: 0, doc: 0, img: 0, video: 0, audio: 0, archive: 0, code: 0, other: 0 };
+  allFiles.forEach(f => { counts.all++; counts[f.category]++; });
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('count' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.textContent = counts[k];
+  });
+}
+
+function updateTeamMembers() {
+  const memberMap = {};
+  allFiles.forEach(f => {
+    if (!memberMap[f.uploader]) memberMap[f.uploader] = { count: 0, size: 0 };
+    memberMap[f.uploader].count++;
+    memberMap[f.uploader].size += f.size;
+  });
+
+  const container = document.getElementById('teamMembers');
+  container.innerHTML = Object.keys(memberMap).map(name => {
+    const initials = name.charAt(0).toUpperCase();
+    const m = memberMap[name];
+    return `<div class="member-item" onclick="filterByUploader('${name}')">` +
+      `<div class="member-avatar">${initials}</div>` +
+      `<div class="member-name">${name}</div>` +
+      `<div class="member-files">${m.count} 个</div></div>`;
+  }).join('');
+}
+
+function updateStorageInfo() {
+  const totalSize = allFiles.reduce((sum, f) => sum + f.size, 0);
+  document.getElementById('storageUsed').textContent = formatSize(totalSize);
+  const percent = Math.min((totalSize / (500 * 1024 * 1024)) * 100, 100);
+  document.getElementById('storageBar').style.width = percent + '%';
+}
+
+function filterFiles() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = allFiles;
+
+  // Category filter
+  if (currentCategory !== 'all') {
+    filtered = filtered.filter(f => f.category === currentCategory);
+  }
+
+  // Search filter
+  if (search) {
+    filtered = filtered.filter(f =>
+      f.name.toLowerCase().includes(search) ||
+      f.uploader.toLowerCase().includes(search) ||
+      (f.tag && f.tag.toLowerCase().includes(search)) ||
+      (f.note && f.note.toLowerCase().includes(search))
+    );
+  }
+
+  // Sort
+  const sortBy = document.getElementById('sortSelect').value;
+  filtered = sortFileArray(filtered, sortBy);
+
+  // Update badge
+  document.getElementById('currentCategoryTitle').textContent = getCategoryName(currentCategory);
+  document.getElementById('fileCountBadge').textContent = filtered.length + ' 个文件';
+
+  renderFileList(filtered);
+}
+
+function filterByUploader(name) {
+  document.getElementById('searchInput').value = name;
+  currentCategory = 'all';
+  document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+  document.querySelector('.category-item[data-category="all"]').classList.add('active');
+  filterFiles();
+}
+
+function sortFileArray(arr, sortBy) {
+  switch(sortBy) {
+    case 'date-desc': return arr.sort((a,b) => b.uploadDate - a.uploadDate);
+    case 'date-asc': return arr.sort((a,b) => a.uploadDate - b.uploadDate);
+    case 'name-asc': return arr.sort((a,b) => a.name.localeCompare(b.name));
+    case 'name-desc': return arr.sort((a,b) => b.name.localeCompare(a.name));
+    case 'size-desc': return arr.sort((a,b) => b.size - a.size);
+    case 'size-asc': return arr.sort((a,b) => a.size - b.size);
+    default: return arr;
+  }
+}
+
+function sortFiles() { filterFiles(); }
+
+function switchCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.category-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.category-item[data-category="${cat}"]`).classList.add('active');
+  filterFiles();
+}
+
+function switchView(view) {
+  currentView = view;
+  document.getElementById('viewTable').classList.toggle('active', view === 'table');
+  document.getElementById('viewGrid').classList.toggle('active', view === 'grid');
+  filterFiles();
+}
+
+function renderFileList(files) {
+  const container = document.getElementById('fileListContainer');
+
+  if (files.length === 0) {
+    container.innerHTML =
+      `<div class="empty-state">` +
+      `<div class="empty-icon">📂</div>` +
+      `<div class="empty-title">暂无文件</div>` +
+      `<div class="empty-desc">点击上传区域或拖拽文件开始共享</div></div>`;
+    return;
+  }
+
+  if (currentView === 'table') {
+    container.innerHTML =
+      `<table class="file-table">` +
+      `<thead><tr>` +
+      `<th class="checkbox-cell"><input type="checkbox" class="file-checkbox" onchange="toggleSelectAll(this)"></th>` +
+      `<th>文件名</th><th>大小</th><th>类型</th><th>上传者</th><th>时间</th><th>操作</th>` +
+      `</tr></thead>` +
+      `<tbody>${files.map(f => renderTableRow(f)).join('')}</tbody></table>`;
+  } else {
+    container.innerHTML =
+      `<div class="file-grid">${files.map(f => renderGridCard(f)).join('')}</div>`;
+  }
+}
+
+function renderTableRow(f) {
+  const isSelected = selectedIds.includes(f.id);
+  const iconClass = getCategoryIconClass(f.category);
+  const catIcon = getCategoryIcon(f.category);
+  const ext = f.name.includes('.') ? f.name.split('.').pop().toUpperCase() : '';
+
+  return `<tr class="${isSelected ? 'selected' : ''}" data-id="${f.id}">` +
+    `<td class="checkbox-cell"><input type="checkbox" class="file-checkbox" ${isSelected?'checked':''} onchange="toggleSelect('${f.id}', this)"></td>` +
+    `<td><div class="file-cell-name"><div class="file-icon ${iconClass}">${catIcon}</div><div><div class="file-name">${f.name}</div><div class="file-ext">${f.tag || ext}</div></div></div></td>` +
+    `<td><div class="file-cell-size">${formatSize(f.size)}</div></td>` +
+    `<td><div class="file-cell-type">${getCategoryName(f.category)}</div></td>` +
+    `<td><div class="file-cell-uploader"><div class="uploader-avatar">${f.uploader.charAt(0)}</div><div class="uploader-name">${f.uploader}</div></div></td>` +
+    `<td><div class="file-cell-date">${formatDate(f.uploadDate)}</div></td>` +
+    `<td><div class="file-cell-actions">` +
+    `<button class="action-btn download" onclick="downloadFile('${f.id}')">📥</button>` +
+    `<button class="action-btn info" onclick="showDetail('${f.id}')">👁</button>` +
+    `<button class="action-btn delete" onclick="confirmDelete('${f.id}')">🗑</button>` +
+    `</div></td></tr>`;
+}
+
+function renderGridCard(f) {
+  const iconClass = getCategoryIconClass(f.category);
+  const catIcon = getCategoryIcon(f.category);
+
+  return `<div class="file-card">` +
+    `<div class="file-card-icon file-icon ${iconClass}">${catIcon}</div>` +
+    `<div class="file-card-name">${f.name}</div>` +
+    `<div class="file-card-meta">${formatSize(f.size)} · ${formatDate(f.uploadDate)}</div>` +
+    `<div class="file-card-footer">` +
+    `<div class="file-card-uploader"><div class="uploader-avatar">${f.uploader.charAt(0)}</div>${f.uploader}</div>` +
+    `<div class="file-card-actions">` +
+    `<button class="action-btn download" onclick="downloadFile('${f.id}')">📥</button>` +
+    `<button class="action-btn delete" onclick="confirmDelete('${f.id}')">🗑</button>` +
+    `</div></div></div>`;
+}
+
+// ========== Selection ==========
+function toggleSelect(id, checkbox) {
+  if (checkbox.checked) {
+    if (!selectedIds.includes(id)) selectedIds.push(id);
+  } else {
+    selectedIds = selectedIds.filter(i => i !== id);
+  }
+  updateBulkActions();
+}
+
+function toggleSelectAll(checkbox) {
+  const visibleFiles = getCurrentlyVisibleFiles();
+  if (checkbox.checked) {
+    selectedIds = visibleFiles.map(f => f.id);
+  } else {
+    selectedIds = [];
+  }
+  filterFiles();
+  updateBulkActions();
+}
+
+function getCurrentlyVisibleFiles() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = allFiles;
+  if (currentCategory !== 'all') filtered = filtered.filter(f => f.category === currentCategory);
+  if (search) filtered = filtered.filter(f => f.name.toLowerCase().includes(search) || f.uploader.toLowerCase().includes(search));
+  return sortFileArray(filtered, document.getElementById('sortSelect').value);
+}
+
+function updateBulkActions() {
+  const bulk = document.getElementById('bulkActions');
+  const countNum = document.getElementById('bulkCountNum');
+  if (selectedIds.length > 0) {
+    bulk.classList.add('visible');
+    countNum.textContent = selectedIds.length;
+  } else {
+    bulk.classList.remove('visible');
+  }
+}
+
+function clearSelection() {
+  selectedIds = [];
+  updateBulkActions();
+  filterFiles();
+}
+
+async function bulkDownload() {
+  for (const id of selectedIds) {
+    await downloadFile(id);
+  }
+  clearSelection();
+}
+
+async function bulkDelete() {
+  confirmCallback = async () => {
+    for (const id of selectedIds) {
+      await deleteFileFromDB(id);
+    }
+    showToast(`已删除 ${selectedIds.length} 个文件`, 'success');
+    selectedIds = [];
+    updateBulkActions();
+    await refreshFileList();
+    updateStorageInfo();
+  };
+  document.getElementById('confirmTitle').textContent = '批量删除';
+  document.getElementById('confirmBody').textContent = `确认删除 ${selectedIds.length} 个文件吗？此操作不可撤销。`;
+  document.getElementById('confirmBtn').textContent = '确认删除';
+  openModal('confirmModal');
+}
+
+// ========== Download ==========
+async function downloadFile(id) {
+  try {
+    const fileObj = await getFileFromDB(id);
+    if (!fileObj || !fileObj.data) {
+      showToast('文件数据不存在', 'error');
+      return;
+    }
+    const blob = new Blob([fileObj.data], { type: fileObj.type || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileObj.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`下载成功: ${fileObj.name}`, 'success');
+  } catch (err) {
+    console.error('Download error:', err);
+    showToast('下载失败', 'error');
+  }
+}
+
+// ========== Delete ==========
+function confirmDelete(id) {
+  confirmCallback = async () => {
+    await deleteFileFromDB(id);
+    showToast('文件已删除', 'success');
+    await refreshFileList();
+    updateStorageInfo();
+  };
+  document.getElementById('confirmTitle').textContent = '删除文件';
+  document.getElementById('confirmBody').textContent = '确认删除此文件吗？此操作不可撤销。';
+  document.getElementById('confirmBtn').textContent = '确认删除';
+  openModal('confirmModal');
+}
+
+async function executeConfirm() {
+  closeModal('confirmModal');
+  if (confirmCallback) {
+    await confirmCallback();
+    confirmCallback = null;
+  }
+}
+
+// ========== Detail Modal ==========
+async function showDetail(id) {
+  const f = await getFileFromDB(id);
+  if (!f) return;
+
+  const ext = f.name.includes('.') ? f.name.split('.').pop().toUpperCase() : '未知';
+  const body = document.getElementById('detailModalBody');
+  body.innerHTML =
+    `<div class="detail-grid">` +
+    `<div class="detail-item full"><div class="detail-label">文件名</div><div class="detail-value">${f.name}</div></div>` +
+    `<div class="detail-item"><div class="detail-label">大小</div><div class="detail-value">${formatSize(f.size)}</div></div>` +
+    `<div class="detail-item"><div class="detail-label">格式</div><div class="detail-value">${ext} (${f.type || '未知类型'})</div></div>` +
+    `<div class="detail-item"><div class="detail-label">分类</div><div class="detail-value">${getCategoryIcon(f.category)} ${getCategoryName(f.category)}</div></div>` +
+    `<div class="detail-item"><div class="detail-label">上传时间</div><div class="detail-value">${new Date(f.uploadDate).toLocaleString('zh-CN')}</div></div>` +
+    `<div class="detail-item"><div class="detail-label">上传者</div><div class="detail-value">${f.uploader}</div></div>` +
+    (f.tag ? `<div class="detail-item"><div class="detail-label">标签</div><div class="detail-value">${f.tag}</div></div>` : '') +
+    (f.note ? `<div class="detail-item full"><div class="detail-label">备注</div><div class="detail-value">${f.note}</div></div>` : '') +
+    `</div>`;
+
+  document.getElementById('detailDownloadBtn').onclick = () => { downloadFile(id); closeModal('detailModal'); };
+  document.getElementById('detailDeleteBtn').onclick = () => { closeModal('detailModal'); confirmDelete(id); };
+
+  openModal('detailModal');
+}
+
+// ========== Export/Import Team Package ==========
+async function exportTeamPackage() {
+  try {
+    const files = await getAllFilesFromDB();
+    if (files.length === 0) {
+      showToast('没有文件可以导出', 'info');
+      return;
+    }
+
+    // Convert ArrayBuffer to base64 for JSON serialization
+    const exportData = {
+      version: '1.0',
+      exportDate: new Date().toISOString(),
+      appName: 'TeamVault',
+      fileCount: files.length,
+      files: files.map(f => ({
+        ...f,
+        data: arrayBufferToBase64(f.data)
+      }))
+    };
+
+    const json = JSON.stringify(exportData);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `TeamVault_数据包_${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast(`成功导出 ${files.length} 个文件`, 'success');
+  } catch (err) {
+    console.error('Export error:', err);
+    showToast('导出失败', 'error');
+  }
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 8192;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+    binary += String.fromCharCode.apply(null, chunk);
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function importTeamPackage() {
+  document.getElementById('importInput').click();
+}
+
+async function handleImportFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    if (!data.files || !Array.isArray(data.files)) {
+      showToast('无效的数据包格式', 'error');
+      return;
+    }
+
+    // Convert base64 back to ArrayBuffer and save
+    let imported = 0;
+    for (const f of data.files) {
+      const fileObj = {
+        ...f,
+        data: base64ToArrayBuffer(f.data)
+      };
+      // Check if file already exists (by id), skip or overwrite
+      await saveFileToDB(fileObj);
+      imported++;
+    }
+
+    showToast(`成功导入 ${imported} 个文件`, 'success');
+    await refreshFileList();
+    updateStorageInfo();
+  } catch (err) {
+    console.error('Import error:', err);
+    showToast('导入失败: 文件格式错误', 'error');
+  }
+}
+
+// ========== Modal Helpers ==========
+function openModal(id) {
+  document.getElementById(id).classList.add('visible');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('visible');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('visible');
+  });
+});
+
+// ========== Toast ==========
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const icons = { success: '✅', error: '❌', info: '💡' };
+
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type] || '💡'}</span><span>${message}</span>`;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('removing');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ========== Initialize ==========
+async function init() {
+  await openDB();
+  await refreshFileList();
+  updateStorageInfo();
+}
+
+init();
+</script>
+</body>
+</html>
